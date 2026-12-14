@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include <sys/wait.h>
 #include <unistd.h>
 #include <sys/types.h>
@@ -5,7 +6,22 @@
 #include <errno.h>
 
 #include "exec.h"
+#include "builtins.h"
 #include "log_error.h"
+
+char *builtin_str[] = {
+    "cd",
+    "help",
+    "exit"
+};
+
+int (*builtin_func[]) (char **) = {
+    &esh_cd,
+    &esh_help,
+    &esh_exit
+};
+
+#define NUM_BUILTINS (sizeof(builtin_str) / sizeof(builtin_str[0]))
 
 int esh_launch(char **args){
     int status;
@@ -30,12 +46,12 @@ int esh_execute(char **args){
     if (args[0] == NULL) {
         return 1;
     }
-/* 
-    for (int i = 0; i < NUM_BUILTINS; i++) {
+
+    for (size_t i = 0; i < NUM_BUILTINS; i++) {
         if (strcmp(args[0], builtin_str[i]) == 0) {
             return (*builtin_func[i])(args);
         }
-    } */
+    }
 
     return esh_launch(args);
 }

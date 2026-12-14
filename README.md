@@ -1,40 +1,33 @@
-LSH
+ESH
 ===
 
-LSH is a simple implementation of a shell in C, and it is the subject of a
-tutorial on [my website][1].  It demonstrates the basics of how a shell works.
-That is: read, parse, fork, exec, and wait.  Since its purpose is demonstration
-(not feature completeness or even fitness for casual use), it has many
-limitations, including:
+ESH is a lightweight Unix shell written in C, originally forked from Stephen Brennan's [`brenns10/lsh`](https://github.com/brenns10/lsh). While `lsh` demonstrates the core `read → parse → fork → exec → wait` lifecycle, ESH expands on that minimal foundation to become a more capable, feature-rich shell for everyday use.
 
-* Commands must be on a single line.
-* Arguments must be separated by whitespace.
-* No quoting arguments or escaping whitespace.
-* No piping or redirection.
-* Only builtins are: `cd`, `help`, `exit`.
+### Roadmap
+* [ ] **Persistent history:** Save and recall command history via `~/.esh_history`.
+* [ ] **More to come:** ...
 
-Running
--------
+## Building & Running
 
-Use `gcc -o lsh src/main.c` to compile, and then `./lsh` to run. If you would
-like to use the standard-library based implementation of `lsh_read_line()`, then
-you can do: `gcc -DLSH_USE_STD_GETLINE -o lsh src/main.c`.
+Compile with:
+```bash
+gcc -Wall -Wextra -Iinclude src/*.c -o esh
+```
 
-Contributing
-------------
+Or compile using the standard-library `getline()` implementation:
+```bash
+gcc -Wall -Wextra -DESH_USE_STD_GETLINE -Iinclude src/*.c -o esh
+```
 
-Since this is the subject of a tutorial, I'm not looking to extend it with
-additional features at this time.  So I won't be accepting any pull requests
-that aren't related to bug fixes (and I'm sure there are still bugs in the
-code!).
+Run the shell:
+```bash
+./esh
+```
 
-However, that doesn't mean that you shouldn't play with the code, make changes,
-and explore new features!  That's the whole point of this project!  It's just
-that other people are doing the same thing, and this project is merely a
-starting point for your own exploration.
 
-On that note, I would be just tickled if you dropped me a line (see my website
-for contact info) to show me the cool new features you've added!
+## Contributing
+
+Contributions, bug reports, and feature ideas are welcome! Feel free to open an issue or submit a pull request if you find a bug or want to help implement items from the roadmap.
 
 License
 -------
