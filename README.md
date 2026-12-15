@@ -11,7 +11,7 @@ ESH is a lightweight Unix shell written in C, originally forked from Stephen Bre
 
 Compile with:
 ```bash
-gcc -Wall -Wextra -Iinclude src/*.c -o esh
+gcc -Wall -Wextra -Werror -Iinclude src/*.c -o esh
 ```
 
 Or compile using the standard-library `getline()` implementation:
@@ -36,4 +36,3 @@ This code is in the public domain (see [UNLICENSE](UNLICENSE) for more details).
 This means you can use, modify, and distribute it without any restriction.  I
 appreciate, but don't require, acknowledgement in derivative works.
 
-[1]: http://brennan.io/2015/01/16/write-a-shell-in-c/

@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+#include "history.h"
 #include "lineedit.h"
 #include "lexer.h"
 #include "exec.h"
@@ -20,7 +21,7 @@ void esh_loop(void){
     char **args;
     int status;
     do {
-        printf("> ");
+        printf("➤ ");
         line = esh_read_line();
         args = esh_split_line(line);
         status = esh_execute(args);
@@ -37,7 +38,7 @@ void esh_loop(void){
  */
 int main(void){
     // Load config files, if any.
-
+    history_init();
     // Run command loop.
     esh_loop();
 
