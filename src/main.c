@@ -23,6 +23,7 @@ void esh_loop(void){
     do {
         printf("➤ ");
         line = esh_read_line();
+        history_save(line);
         args = esh_split_line(line);
         status = esh_execute(args);
         free(line);
@@ -43,7 +44,7 @@ int main(void){
     esh_loop();
 
     // Perform any shutdown/cleanup.
-    
+    history_close();
     return EXIT_SUCCESS;
 }
 

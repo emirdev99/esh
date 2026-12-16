@@ -1,5 +1,6 @@
 #define _GNU_SOURCE
 #include <stdlib.h>
+#include <string.h>
 #include <errno.h>
 #include <unistd.h>
 #include <limits.h>
@@ -29,9 +30,12 @@ static int get_home_path(char path_to_history_file[], size_t path_size){
         home_path = "/tmp";
     }
 
-    int written = sprintf(path_to_history_file, "%s/%s", home_path, HISTORY_FILENAME);
-    if( written < 0 || (size_t)written >= path_size){
+    int written = snprintf(path_to_history_file,  path_size, "%s/%s", home_path, HISTORY_FILENAME);
+    if( written < 0){
         LOG_ERROR(errno, "snprintf failed");
+        return -1;
+    } else if ((size_t)written >= path_size){
+        LOG_ERROR(ENAMETOOLONG, "snprintf failed");
         return -1;
     }
     return 0;
@@ -53,10 +57,36 @@ int history_init(void){
     return 0;
 }
 
-int history_save(const char **raw_line){
+int history_save(const char *raw_line){
+    if (history_state.fd == -1) {
+        LOG_ERROR(EBADF, "History file not initialized");
+        return -1;
+    }
+    if(raw_line == NULL || raw_line[0] == '\0'){
+        return -1;
+    }
+    size_t raw_line_len = strlen(raw_line);
+    ssize_t written = write(history_state.fd, raw_line, raw_line_len);
+    if(written == -1 || written != (ssize_t)raw_line_len){
+        LOG_ERROR(errno, "write() failed");
+        history_close();
+        return -1;
+    }
+    // add '\n' at the end of the line... tomorrow   
     return 0;
 }
 
 int history_close(void){
+    if (history_state.fd == -1) {
+        return 0;
+    }
+
+    if (close(history_state.fd) == -1) {
+        LOG_ERROR(errno, "close() failed");
+        history_state.fd = -1;
+        return -1;
+    }
+
+    history_state.fd = -1;
     return 0;
 }
