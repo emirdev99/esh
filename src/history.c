@@ -63,16 +63,31 @@ int history_save(const char *raw_line){
         return -1;
     }
     if(raw_line == NULL || raw_line[0] == '\0'){
+        return 0;
+    }
+
+    size_t raw_line_len = strlen(raw_line);
+    char raw_line_plus_newline_char[raw_line_len + 2];
+    int needed = snprintf(raw_line_plus_newline_char, raw_line_len + 2, "%s\n", raw_line);
+    if( needed < 0){
+        LOG_ERROR(errno, "snprintf failed");
+        return -1;
+    } else if ((size_t)needed >= sizeof(raw_line_plus_newline_char)){
+        LOG_ERROR(ENAMETOOLONG, "snprintf failed");
         return -1;
     }
-    size_t raw_line_len = strlen(raw_line);
-    ssize_t written = write(history_state.fd, raw_line, raw_line_len);
-    if(written == -1 || written != (ssize_t)raw_line_len){
+    
+    ssize_t written = write(history_state.fd, raw_line_plus_newline_char, needed);
+    if(written == -1){
         LOG_ERROR(errno, "write() failed");
         history_close();
         return -1;
+    } else if(written > (ssize_t)needed){
+        LOG_ERROR(ENAMETOOLONG, "write() failed");
+        history_close();
+        return -1;
     }
-    // add '\n' at the end of the line... tomorrow   
+
     return 0;
 }
 
